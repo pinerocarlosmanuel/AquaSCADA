@@ -1,0 +1,336 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:AquaScada.App.Controls"
+        x:Class="AquaScada.App.Views.MainWindow"
+        Title="AquaSCADA · Bombeo de agua UCI"
+        Width="1440" Height="900"
+        MinWidth="1200" MinHeight="740"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <!-- ══════════════ CABECERA ══════════════ -->
+    <Border Grid.Row="0" Background="{StaticResource HeaderBrush}"
+            BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,0,0,1"
+            Padding="18,10">
+      <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="40" Height="40" CornerRadius="11" Background="{StaticResource LogoBrush}">
+            <Path Data="M12,2 C12,2 5,10 5,15 A7,7 0 0 0 19,15 C19,10 12,2 12,2 Z"
+                  Fill="White" Width="18" Height="22" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="AquaSCADA" FontSize="19" FontWeight="Bold" Foreground="#F1F5F9" />
+            <TextBlock Text="Control y monitoreo de agua · red de bombeo UCI"
+                       FontSize="11.5" Foreground="#7C93B3" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+          <TextBlock Text="Broker MQTT" FontSize="11.5" Foreground="#7C93B3"
+                     VerticalAlignment="Center" Margin="0,0,3,0" />
+          <TextBox Classes="compact" Width="126" Text="{Binding BrokerHost, Mode=TwoWay}"
+                   IsEnabled="{Binding CanEditBroker}" Watermark="localhost" />
+          <TextBlock Text=":" FontSize="14" Foreground="#7C93B3" VerticalAlignment="Center" />
+          <TextBox Classes="compact" Width="60" Text="{Binding BrokerPortText, Mode=TwoWay}"
+                   IsEnabled="{Binding CanEditBroker}" Watermark="1883" />
+          <Button Content="{Binding ConnectButtonText}" Command="{Binding ToggleConnectCommand}"
+                  Classes="primary" Margin="4,0,4,0" />
+          <Border Classes="pill" Classes.ok="{Binding IsConnOk}" Classes.busy="{Binding IsConnBusy}"
+                  Classes.off="{Binding IsConnOff}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Border Classes="dot" Classes.ok="{Binding IsConnOk}" Classes.busy="{Binding IsConnBusy}"
+                      Classes.off="{Binding IsConnOff}" />
+              <TextBlock Text="{Binding ConnectionStatusText}" FontSize="12" FontWeight="SemiBold"
+                         Classes="tone" Classes.ok="{Binding IsConnOk}" Classes.info="{Binding IsConnBusy}"
+                         Classes.off="{Binding IsConnOff}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ══════════════ CUERPO ══════════════ -->
+    <Grid Grid.Row="1" ColumnDefinitions="380,*,344" Margin="14,12,14,8">
+
+      <!-- ─────────── COLUMNA IZQUIERDA: sinóptico + control ─────────── -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,*" Margin="0,0,12,0">
+
+        <Border Classes="panel" Padding="12,10,12,6" Margin="0,0,0,10">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,4">
+              <TextBlock Text="SINÓPTICO DE LA RED UCI" Classes="section-title" />
+              <TextBlock Grid.Column="1" Text="en vivo" Classes="hint" />
+            </Grid>
+            <controls:PlantSynopticControl Height="326"
+                Nivel="{Binding Nivel}"
+                Volumen="{Binding Volumen}"
+                HasData="{Binding IsPlantDataFresh}"
+                IsConnected="{Binding IsConnected}"
+                Rincon5On="{Binding Rincon5On}"
+                AriguanaboOn="{Binding AriguanaboOn}"
+                BombeoOn="{Binding BombeoOn}"
+                CaudalRincon5="{Binding CaudalRincon5}"
+                CaudalAriguanabo="{Binding CaudalAriguanabo}"
+                CaudalBombeo="{Binding CaudalBombeo}"
+                Presion="{Binding Presion}"
+                CaudalResidencias="{Binding CaudalResidencias}"
+                CaudalDocencia="{Binding CaudalDocencia}"
+                CaudalComedores="{Binding CaudalComedores}"
+                CaudalHospital="{Binding CaudalHospital}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Classes="panel" Padding="12,10">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,0">
+              <TextBlock Text="CONTROL DE PLANTA" Classes="section-title" />
+              <TextBlock Grid.Column="1" Text="comandos por MQTT" Classes="hint" />
+            </Grid>
+
+            <!-- Pozo Rincón 5 -->
+            <Border Classes="control-row">
+              <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Pozo Rincón 5" FontSize="12.5" FontWeight="SemiBold" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="dot" Classes.ok="{Binding Rincon5State.StateOk}"
+                            Classes.stale="{Binding Rincon5State.StateStale}"
+                            Classes.off="{Binding Rincon5State.StateOff}" />
+                    <TextBlock Text="{Binding Rincon5State.DisplayValue}" FontSize="11" FontWeight="Bold"
+                               Classes="tone" Classes.ok="{Binding Rincon5State.StateOk}"
+                               Classes.stale="{Binding Rincon5State.StateStale}"
+                               Classes.off="{Binding Rincon5State.StateOff}" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Button Content="Marcha" Classes="success small" Command="{Binding StartRincon5Command}" />
+                  <Button Content="Paro" Classes="danger small" Command="{Binding StopRincon5Command}" />
+                  <Button Content="Auto" Classes="ghost small" Command="{Binding AutoRincon5Command}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Fuente alternativa Ariguanabo -->
+            <Border Classes="control-row">
+              <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Ariguanabo" FontSize="12.5" FontWeight="SemiBold" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="dot" Classes.ok="{Binding AriguanaboState.StateOk}"
+                            Classes.stale="{Binding AriguanaboState.StateStale}"
+                            Classes.off="{Binding AriguanaboState.StateOff}" />
+                    <TextBlock Text="{Binding AriguanaboState.DisplayValue}" FontSize="11" FontWeight="Bold"
+                               Classes="tone" Classes.ok="{Binding AriguanaboState.StateOk}"
+                               Classes.stale="{Binding AriguanaboState.StateStale}"
+                               Classes.off="{Binding AriguanaboState.StateOff}" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Button Content="Marcha" Classes="success small" Command="{Binding StartAriguanaboCommand}" />
+                  <Button Content="Paro" Classes="danger small" Command="{Binding StopAriguanaboCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Estación de bombeo al campus -->
+            <Border Classes="control-row">
+              <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Estación de bombeo" FontSize="12.5" FontWeight="SemiBold" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="dot" Classes.ok="{Binding BombeoState.StateOk}"
+                            Classes.stale="{Binding BombeoState.StateStale}"
+                            Classes.off="{Binding BombeoState.StateOff}" />
+                    <TextBlock Text="{Binding BombeoState.DisplayValue}" FontSize="11" FontWeight="Bold"
+                               Classes="tone" Classes.ok="{Binding BombeoState.StateOk}"
+                               Classes.stale="{Binding BombeoState.StateStale}"
+                               Classes.off="{Binding BombeoState.StateOff}" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Button Content="Marcha" Classes="success small" Command="{Binding StartBombeoCommand}" />
+                  <Button Content="Paro" Classes="danger small" Command="{Binding StopBombeoCommand}" />
+                  <Button Content="Auto" Classes="ghost small" Command="{Binding AutoBombeoCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Nivel objetivo -->
+            <Border Classes="control-row">
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Nivel objetivo · llenado automático" FontSize="12.5" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding SetpointActualLabel}" FontSize="11"
+                             Foreground="#7DD3FC" FontWeight="SemiBold" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <Slider Minimum="40" Maximum="95" TickFrequency="5" IsSnapToTickEnabled="True"
+                          Value="{Binding Setpoint, Mode=TwoWay}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding SetpointLabel}" Width="44" TextAlignment="Right"
+                             VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="#E6EEF8" />
+                  <Button Grid.Column="2" Content="Fijar" Classes="primary small"
+                          Command="{Binding ApplySetpointCommand}" Margin="8,0,0,0" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="hint" TextWrapping="Wrap" Margin="2,2,2,0"
+                       Text="Los comandos se publican por MQTT en el tópico cmd de cada dispositivo (QoS 1). Rincón 5 y el bombeo respetan los automatismos y las protecciones por nivel alto/bajo." />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- ─────────── COLUMNA CENTRAL: KPIs + tendencia ─────────── -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,*">
+
+        <ItemsControl Grid.Row="0" ItemsSource="{Binding KpiTags}" Margin="0,0,0,10">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="card" Margin="0,0,10,0">
+                <Grid RowDefinitions="Auto,Auto,Auto">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding ShortName}" FontSize="12" Foreground="#8FA3BF"
+                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <Border Grid.Column="1" Classes="dot" Classes.ok="{Binding StateOk}"
+                            Classes.warn="{Binding StateWarn}" Classes.stale="{Binding StateStale}"
+                            Classes.off="{Binding StateOff}" />
+                  </Grid>
+                  <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,2">
+                    <TextBlock Text="{Binding DisplayValue}" FontSize="29" FontWeight="Bold" Foreground="#F8FAFC" />
+                    <TextBlock Text="{Binding Unit}" FontSize="13" Foreground="#8FA3BF"
+                               VerticalAlignment="Bottom" Margin="5,0,0,6" />
+                  </StackPanel>
+                  <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                    <controls:TrendChartControl Compact="True" Height="26" Points="{Binding SparkPoints}" />
+                    <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="10.5" FontWeight="SemiBold"
+                               VerticalAlignment="Bottom" Margin="6,0,0,0" Classes="tone"
+                               Classes.ok="{Binding StateOk}" Classes.warn="{Binding StateWarn}"
+                               Classes.stale="{Binding StateStale}" Classes.off="{Binding StateOff}" />
+                  </Grid>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Grid.Row="1" Classes="panel" Padding="14,12,14,12">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="2,0,2,0">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="TENDENCIA EN TIEMPO REAL" Classes="section-title" />
+                <TextBlock Text="Últimos 3 minutos de la señal seleccionada" Classes="hint" Margin="0,3,0,0" />
+              </StackPanel>
+              <ComboBox Grid.Column="1" Classes="chart-select" ItemsSource="{Binding ChartTagOptions}"
+                        SelectedItem="{Binding SelectedChartTag, Mode=TwoWay}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding SelectedChartTag.DisplayValue}" FontSize="24" FontWeight="Bold" Foreground="#F8FAFC" />
+                <TextBlock Text="{Binding SelectedChartTag.Unit}" FontSize="12" Foreground="#8FA3BF"
+                           VerticalAlignment="Bottom" Margin="5,0,0,5" />
+              </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1" Background="#0A1424" BorderBrush="#182740" BorderThickness="1"
+                    CornerRadius="10" Padding="8,8,8,2" Margin="0,4,0,0">
+              <controls:TrendChartControl Points="{Binding ChartPoints}" AccentColor="#22D3EE" />
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- ─────────── COLUMNA DERECHA: calidad + registro ─────────── -->
+      <Grid Grid.Column="2" RowDefinitions="Auto,*" Margin="12,0,0,0">
+
+        <Border Classes="panel" Padding="12,10,12,10" Margin="0,0,0,10">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,0">
+              <TextBlock Text="CALIDAD DEL AGUA" Classes="section-title" />
+              <TextBlock Grid.Column="1" Text="analizador en línea" Classes="hint" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding QualityTags}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="5" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="quality-row" Classes.warn="{Binding StateWarn}"
+                          Classes.stale="{Binding StateStale}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Border Classes="dot" Classes.ok="{Binding StateOk}" Classes.warn="{Binding StateWarn}"
+                              Classes.stale="{Binding StateStale}" Classes.off="{Binding StateOff}"
+                              VerticalAlignment="Center" Margin="0,0,9,0" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DisplayName}" FontSize="12.5" FontWeight="SemiBold" Foreground="#E6EEF8" />
+                        <TextBlock Text="{Binding RangeText}" Classes="hint" Margin="0,1,0,0" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                          <TextBlock Text="{Binding DisplayValue}" FontSize="19" FontWeight="Bold" Foreground="#F8FAFC" />
+                          <TextBlock Text="{Binding Unit}" FontSize="10.5" Foreground="#8FA3BF"
+                                     VerticalAlignment="Bottom" Margin="4,0,0,3" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding StatusText}" FontSize="10.5" FontWeight="SemiBold"
+                                   HorizontalAlignment="Right" Classes="tone"
+                                   Classes.ok="{Binding StateOk}" Classes.warn="{Binding StateWarn}"
+                                   Classes.stale="{Binding StateStale}" Classes.off="{Binding StateOff}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Classes="panel" Padding="12,10">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,0">
+              <TextBlock Text="REGISTRO DE EVENTOS" Classes="section-title" />
+              <TextBlock Grid.Column="1" Text="{Binding LogCountText}" Classes="hint" />
+            </Grid>
+            <ScrollViewer x:Name="LogScroll" Grid.Row="1" Margin="0,7,0,0" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding LogEntries}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,0,4,3">
+                      <TextBlock Text="{Binding Time}" Classes="log-time" />
+                      <TextBlock Grid.Column="1" Text="{Binding Badge}" Foreground="{Binding Brush}" Classes="log-badge" />
+                      <TextBlock Grid.Column="2" Text="{Binding Message}" Classes="log-msg" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ══════════════ PIE ══════════════ -->
+    <Border Grid.Row="2" Background="#0B1526" BorderBrush="{StaticResource PanelBorderBrush}"
+            BorderThickness="0,1,0,0" Padding="18,6">
+      <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
+        <TextBlock Text="{Binding FooterInfo}" Classes="hint" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="12,0">
+          <TextBlock Text="Mensajes MQTT:" Classes="hint" />
+          <TextBlock Text="{Binding MessagesText}" FontSize="11" FontWeight="SemiBold" Foreground="#7DD3FC" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
+          <TextBlock Text="Última actualización:" Classes="hint" />
+          <TextBlock Text="{Binding LastUpdateText}" FontSize="11" FontWeight="SemiBold" Foreground="#7DD3FC" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
